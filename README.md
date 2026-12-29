@@ -8,10 +8,25 @@ Door IPs are in `src/main.cpp` (`DOORS`);
 
 - LilyGO T-2CAN, standard version (H784, MCP2515). Only the **ESP32-S3 TWAI port** is used
   (TX GPIO7, RX GPIO6). It runs in listen-only mode.
-- It was hard to find a specialized harness so I went with individual wires between the Port B CAN-H, CAN-L and CAN-GND screw terminals of the board and the pins of the socket where the S3XY Commander is connected to (a tesla specific socket called [X179](https://service.tesla.com/docs/Model3/ElectricalReference/prog-233/connector/x179/))
-  - In this socket are three different CAN pairs, the pair in the corner of the GND pin is the correct one (the vehicle CAN, where steering wheel inputs can be read)
+- The car side is the **X179** connector (the socket the S3XY Commander plugs into, see Tesla's
+  [connector reference](https://service.tesla.com/docs/Model3/ElectricalReference/prog-333/connector/x179/)), not the OBD port.
+  Three wires go from it to the board's Port B screw terminals:
+
+  | X179 cavity | Signal | T-2CAN terminal |
+  |---|---|---|
+  | 9 | Vehicle CAN + | CANHB |
+  | 10 | Vehicle CAN − | CANLB |
+  | 20 | GND | DGNDB |
+
+  X179 carries three CAN pairs. Only the pair next to the GND pin (9 / 10) is the Vehicle CAN, where the
+  steering wheel inputs can be read.
+- X179 has **no 12 V**, so the board is powered over USB-C from the USB port in the glove compartment.
+- It was hard to find a specialized harness, so I went with individual wires pushed into the socket. A 3D-printable
+  plug to replace them is in [`x179-plug/`](x179-plug/README.md). It is a prototype and **not yet tested in a car**.
 - Both CAN ports of the board have a fixed 120 Ω terminator (RZ1/RZ2). The car's bus is already
   terminated at both ends, so a third terminator brings it from 60 Ω down to about 40 Ω. It is strongly recommended to remove / solder away this additional resistor
+
+![X179 to T-2CAN wiring](docs/wiring.svg)
 
 ## Build / flash / monitor
 
